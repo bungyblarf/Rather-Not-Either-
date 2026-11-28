@@ -1,0 +1,26 @@
+name: Would You Rather
+on:
+  schedule:
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          PAIRS=(
+            "Fight 100 duck-sized horses|Fight 1 horse-sized duck"
+            "Sweat maple syrup|Cry hot sauce"
+            "Have hands for feet|Have feet for hands"
+            "Sneeze confetti every time you lie|Hiccup every time you tell the truth"
+            "Only whisper for the rest of your life|Only scream for the rest of your life"
+            "Eat a raw onion like an apple|Chug pickle juice every morning"
+            "Be chased by a goose forever|Be followed by a mariachi band forever"
+            "Have T-rex arms|Have one lobster claw"
+            "Sound like dial-up internet when you walk|Smell like wet dog at all times"
+            "Wrestle a bear in a ball pit|Arm-wrestle a gorilla for a million bucks"
+          )
+          P="${PAIRS[$RANDOM % ${#PAIRS[@]}]}"
+          A="${P%%|*}"; B="${P##*|}"
+          jq -n --arg a "$A" --arg b "$B" '{poll:{question:{text:"Would you rather... 😈"},answers:[{poll_media:{text:$a}},{poll_media:{text:$b}}],duration:24}}' \
+            | curl -H "Content-Type: application/json" -d @- ${{ secrets.WYR_WEBHOOK }}
