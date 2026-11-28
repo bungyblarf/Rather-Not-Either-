@@ -1,13 +1,20 @@
 name: Would You Rather
 on:
   schedule:
-    - cron: "0 23 * * *"
+    - cron: "0 16 * * *"
   workflow_dispatch:
 jobs:
   post:
     runs-on: ubuntu-latest
     steps:
       - run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ $(( $(date -u +%s) / 86400 % 2 )) -ne 0 ]; then
+              echo "Off day, skipping"
+              exit 0
+            fi
+            sleep $(( RANDOM * 10800 / 32768 ))
+          fi
           PAIRS=(
             "Fight 100 duck-sized horses|Fight 1 horse-sized duck"
             "Sweat maple syrup|Cry hot sauce"
